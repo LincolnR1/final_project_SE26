@@ -158,41 +158,46 @@ class GameView(arcade.View):
             14
         )
 
-        ##TODO: add boost functionality, code commented out for now
-        #     # Draw boost energy bar background
-        # arcade.draw_lbwh_rectangle_filled(
-        #     20, HEIGHT - 40,
-        #     200, 20,
-        #     arcade.color.DARK_GRAY
-        # )
-        # Draw current boost energy
-        # energy_ratio = (
-        #         self.snake.boost_energy /
-        #         self.snake.max_boost_energy
-        # )
-        # arcade.draw_lbwh_rectangle_filled(
-        #     20, HEIGHT - 40,
-        #         200 * energy_ratio, 20,
-        #     arcade.color.YELLOW
-        # )
+        arcade.draw_text(
+            f"Player 1 Lives: {self.round.lives[1]}",
+            20, self.window.height - 40,
+            arcade.color.BLACK,
+            18
+        )
 
-        # arcade.draw_text(
-        #     "BOOST (Hold Shift)",
-        #     20, HEIGHT - 60,
-        #     arcade.color.WHITE,
-        #     12
-        # )
+        arcade.draw_text(
+            f"Player 2 Lives: {self.round.lives[2]}",
+            780, self.window.height - 40,
+            arcade.color.BLACK,
+            18
+        )
 
-        # Display boost status
-        # status = (
-        #     "BOOSTING"
-        #     if self.snake.is_boosting
-        #     else "NORMAL"
-        # )
+        bar_width = 180
+        bar_height = 15
+        bar_y = self.window.height - 70
 
-        # arcade.draw_text(
-        #     f"Speed: {status}",
-        #     20, HEIGHT - 85,
-        #     arcade.color.WHITE,
-        #     12
-        # )
+        p1_ratio = self.player_snake.boost_energy / self.player_snake.max_boost_energy
+
+        arcade.draw_lbwh_rectangle_filled(
+            20, bar_y, bar_width, bar_height,
+            arcade.color.DARK_GRAY
+        )
+
+        arcade.draw_lbwh_rectangle_filled(
+            20, bar_y, bar_width * p1_ratio, bar_height,
+            arcade.color.GREEN
+        )
+
+        p2_ratio = self.enemy_snake.boost_energy / self.enemy_snake.max_boost_energy
+
+        arcade.draw_lbwh_rectangle_filled(
+            770, bar_y, bar_width, bar_height,
+            arcade.color.DARK_GRAY
+        )
+
+        arcade.draw_lbwh_rectangle_filled(
+            770, bar_y, bar_width * p2_ratio, bar_height,
+            arcade.color.RED
+        )
+
+        
