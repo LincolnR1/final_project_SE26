@@ -53,7 +53,8 @@ class GameView(arcade.View):
         free_cells = [(col, row)
                       for col in range(GRID_COLS)
                       for row in range(GRID_ROWS)
-                      if (col, row) not in occupied]
+                      if (col, row) not in occupied
+                      if not self.round.is_wall((col,row))]
         self.round.set_objective(random.choice(free_cells))
 
     def draw_objective(self) -> None:

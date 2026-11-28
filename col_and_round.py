@@ -6,6 +6,7 @@ the stuff I have added is built with that in mind but could also be altered
 import arcade
 import random
 import consts
+import collections
 
 
 CELL_SIZE = consts.CELL_SIZE
@@ -191,26 +192,30 @@ class Round:
 
         enemy = self.snakes[2]
 
-        enemy_x, enemy_y = enemy.segments[0]
-        target_x, target_y = self.objective
+        path = self.bfs(enemy.segments[0],self.objective)
 
-        if target_x > enemy_x:
-            direction = (1, 0)
-        elif target_y > enemy_y:
-            direction = (0, 1)
-        elif target_y < enemy_y:
-            direction = (0, -1)
-        elif target_x < enemy_x:
-            direction = (-1, 0)
-        else:
-            return
+        if path:
 
-        if not enemy.set_direction(direction):
-            # if reversing is illegal, try a perpendicular turn
-            if enemy.direction[0] == 0:
-                enemy.set_direction((-1, 0) if target_x < enemy_x else (1, 0))
-            else:
-                enemy.set_direction((0, -1) if target_y < enemy_y else (0, 1))
+        # enemy_x, enemy_y = enemy.segments[0]
+        # target_x, target_y = self.objective
+        #
+        # if target_x > enemy_x:
+        #     direction = (1, 0)
+        # elif target_y > enemy_y:
+        #     direction = (0, 1)
+        # elif target_y < enemy_y:
+        #     direction = (0, -1)
+        # elif target_x < enemy_x:
+        #     direction = (-1, 0)
+        # else:
+        #     return
+        #
+        # if not enemy.set_direction(direction):
+        #     # if reversing is illegal, try a perpendicular turn
+        #     if enemy.direction[0] == 0:
+        #         enemy.set_direction((-1, 0) if target_x < enemy_x else (1, 0))
+        #     else:
+        #         enemy.set_direction((0, -1) if target_y < enemy_y else (0, 1))
 
     def set_objective(self, position):
         """Set the objective's grid position."""
@@ -310,7 +315,66 @@ class Round:
         if not safe_spawns:
             raise ValueError("No safe spawn positions available!")
 
-        return random.choice(safe_spawns)
+        return random.choice(safe_spawns)\
+
+    def get_neighbor_directions(self, position):
+        neighbors = []
+        occupied = set()
+        for snake in self.snakes.values():
+            occupied.update(snake.segments)
+
+        directions = [(1, 0), (-1, 0), (0, 1), (0, -1)]
+
+        for direction in directions:
+            new_x = position[0] + direction[0]
+            new_y = position[1] + direction[1]
+            if (new_x >= 0 and new_x < GRID_COLS) and (new_y >= 0 and new_y < GRID_ROWS):
+                neighboring_direction = (new_x, new_y)
+
+                if not self.is_wall(neighboring_direction) and (neighboring_direction not in occupied):
+                    neighbors.append(neighboring_direction)
+
+        return neighbors
+
+    def bfs(self, start, goal):
+        queue = collections.deque([start])
+        visited = {start}
+        finder = {}
+
+        while queue:
+            curr = queue.popleft()
+            if curr == goal:
+                break
+
+            elif curr != goal:
+                for neighbor in self.get_neighbor_directions(curr):
+                    if neighbor not in visited:
+                        visited.add(neighbor)
+                        finder[neighbor] = curr
+                        queue.append(neighbor)
+
+        if goal not in visited:
+            return None
+        path = []
+        curr = goal
+
+        while curr != start:
+            path.append(curr)
+            curr = finder[curr]
+
+        path.reverse()
+        return path
+
+
+
+
+
+
+
+
+
+
+
 
 def grid_to_pixel(pos):
     """Helper function to convert a grid position to pixel coordinates"""
