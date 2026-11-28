@@ -37,6 +37,7 @@ class GameView(arcade.View):
     # self.barrier_list = arcade.AStarBarrierList(self.enemy_snake,
         self.round = None
         self.scene = None
+        arcade.enable_timings()
 
 
     def occupied_cells(self) -> set:
@@ -83,6 +84,23 @@ class GameView(arcade.View):
             if player == 1 or (player ==2 and self.game_mode =="2_player"):
             # Next line is a just and idea as we do not have anything implemented yet
                 self.handle_movement(player, direction)
+
+        boost_player = self.key_controller.get_boost(symbol)
+
+        if boost_player == 1:
+            self.player_snake.set_boosting(True)
+
+        elif boost_player == 2 and self.game_mode == "2_player":
+            self.enemy_snake.set_boosting(True)
+
+    def on_key_release(self, symbol, modifiers):
+        """Stops boosting when the key is released."""
+        boost_player = self.key_controller.get_boost(symbol)
+
+        if boost_player == 1:
+            self.player_snake.set_boosting(False)
+        elif boost_player == 2 and self.game_mode == "2_player":
+            self.enemy_snake.set_boosting(False)
 
     def handle_movement(self, player, direction):
         """handles snakes as far as what is what and who is who"""
@@ -135,41 +153,51 @@ class GameView(arcade.View):
         self.round.snake_visuals[1].sprites.draw()
         self.round.snake_visuals[2].sprites.draw()
 
-        ##TODO: add boost functionality, code commented out for now
-        #     # Draw boost energy bar background
-        # arcade.draw_lbwh_rectangle_filled(
-        #     20, HEIGHT - 40,
-        #     200, 20,
-        #     arcade.color.DARK_GRAY
-        # )
-        # Draw current boost energy
-        # energy_ratio = (
-        #         self.snake.boost_energy /
-        #         self.snake.max_boost_energy
-        # )
-        # arcade.draw_lbwh_rectangle_filled(
-        #     20, HEIGHT - 40,
-        #         200 * energy_ratio, 20,
-        #     arcade.color.YELLOW
-        # )
+        arcade.draw_text(
+            f"FPS: {arcade.get_fps():.1f}",
+            10, 10,
+            arcade.color.WHITE,
+            14
+        )
 
-        # arcade.draw_text(
-        #     "BOOST (Hold Shift)",
-        #     20, HEIGHT - 60,
-        #     arcade.color.WHITE,
-        #     12
-        # )
+        arcade.draw_text(
+            f"Player 1 Lives: {self.round.lives[1]}",
+            20, self.window.height - 40,
+            arcade.color.BLACK,
+            18
+        )
 
-        # Display boost status
-        # status = (
-        #     "BOOSTING"
-        #     if self.snake.is_boosting
-        #     else "NORMAL"
-        # )
+        arcade.draw_text(
+            f"Player 2 Lives: {self.round.lives[2]}",
+            780, self.window.height - 40,
+            arcade.color.BLACK,
+            18
+        )
 
-        # arcade.draw_text(
-        #     f"Speed: {status}",
-        #     20, HEIGHT - 85,
-        #     arcade.color.WHITE,
-        #     12
-        # )
+        bar_width = 180
+        bar_height = 15
+        bar_y = self.window.height - 70
+
+        p1_ratio = self.player_snake.boost_energy / self.player_snake.max_boost_energy
+
+        arcade.draw_lbwh_rectangle_filled(
+            20, bar_y, bar_width, bar_height,
+            arcade.color.DARK_GRAY
+        )
+
+        arcade.draw_lbwh_rectangle_filled(
+            20, bar_y, bar_width * p1_ratio, bar_height,
+            arcade.color.GREEN
+        )
+
+        p2_ratio = self.enemy_snake.boost_energy / self.enemy_snake.max_boost_energy
+
+        arcade.draw_lbwh_rectangle_filled(
+            770, bar_y, bar_width, bar_height,
+            arcade.color.DARK_GRAY
+        )
+
+        arcade.draw_lbwh_rectangle_filled(
+            770, bar_y, bar_width * p2_ratio, bar_height,
+            arcade.color.RED
+        )

@@ -4,10 +4,13 @@ NOTE: eventually this file will be moving the snakes instead of game_view
 the stuff I have added is built with that in mind but could also be altered
 """
 import arcade
+import random
 import consts
 
 
 CELL_SIZE = consts.CELL_SIZE
+GRID_COLS = consts.GRID_COLS
+GRID_ROWS = consts.GRID_ROWS
 
 
 # Movement intervals (seconds per cell)
@@ -27,6 +30,18 @@ class Round:
             1: SnakeSprites(snake1),
             2: SnakeSprites(snake2)
         }
+
+        self.spawn_positions = {
+            player: snake.segments.copy()
+            for player, snake in self.snakes.items()
+        }
+
+        self.spawn_directions = {
+            player: snake.direction
+            for player, snake in self.snakes.items()
+        }
+
+
         #both accessible as self.snakes[1 or 2] and self.snake_visuals[1 or 2]
         self.wall_sprites = wall_sprites
         self.objective = objective
@@ -56,10 +71,41 @@ class Round:
         self.respawn_delay = 1.5
 
         self.game_mode = game_mode
+        self.setup_spawns()
 
     def update(self, delta_time):
         """Updates and checks for wall and snake collisions. It also checks if snake is boosting"""
         for player, snake in self.snakes.items():
+            if self.respawning[player]:
+                if self.lives[player] > 0:
+                    self.respawn_timers[player] -= delta_time
+
+                    if self.respawn_timers[player] <= 0:
+                        opponent = 2 if player == 1 else 1
+                        occupied_cells = set(self.snakes[opponent].segments)
+
+                        position, direction = self.choose_spawn(snake, occupied_cells)
+
+                        x, y = position
+                        dx, dy = direction
+
+                        snake.segments = [
+                            (x - dx * i, y - dy * i)
+                            for i in range(len(snake.segments))
+                            ]
+
+                        snake.direction = direction
+                        snake.next_direction = direction
+
+                        self.snake_visuals[player].sync_positions()
+
+                        self.move_timers[player] = 0.0
+                        self.respawning[player] = False
+
+                        print(f"Player {player} respawned!")
+
+                continue
+
             snake.update_boost(delta_time)
 
             if snake.is_boosting:
@@ -70,7 +116,7 @@ class Round:
             self.move_timers[player] += delta_time
 
 
-            while self.move_timers[player] >= interval:
+            if self.move_timers[player] >= interval:
                 # Makes it so it only runs AI if it is in AI game_mode
                 if player == 2 and self.game_mode == "vs_ai":
                     self.update_enemy_direction()
@@ -79,13 +125,15 @@ class Round:
 
                 # check for wall collisions
                 if self.check_wall_collision(self.snake_visuals[player].sprites):
-                    print(f"Player {player} hit a wall")
+                    self.handle_collision(player)
+                    continue
 
                 # check for snake collisions
-                if self.check_snake_collision(self.snake_visuals[player].sprites):
+                if self.check_snake_collision(player):
                     print(f"Player {player} hit the opponent")
+                    self.handle_collision(player)
 
-                self.move_timers[player] -= interval
+                self.move_timers[player] = 0.0
 
     def check_wall_collision(self, player):
         """Check if there are collisions between a players head and walls"""
@@ -101,9 +149,12 @@ class Round:
     ##wrong not working properly
     def check_snake_collision(self, player):
         """Check is there are collisions between players"""
-        head = player[0]
+        head = self.snake_visuals[player].head
 
         opponent = 2 if player == 1 else 1
+
+        if self.respawning[opponent]:
+            return False
 
         opponent_sprites = self.snake_visuals[opponent].sprites
 
@@ -164,6 +215,102 @@ class Round:
     def set_objective(self, position):
         """Set the objective's grid position."""
         self.objective = position
+
+    def is_wall(self, position):
+        x , y = grid_to_pixel(position)
+
+        return bool(arcade.get_sprites_at_point((x,y),self.wall_sprites))
+
+    def setup_spawns(self):
+        """Choose safe starting positions for both snakes."""
+
+        occupied_cells = set()
+
+        for player, snake in self.snakes.items():
+            position, direction = self.choose_spawn(snake, occupied_cells)
+
+            x, y = position
+            dx, dy = direction
+
+            snake.segments = [
+                (x - dx * i, y - dy * i)
+                for i in range(len(snake.segments))
+            ]
+
+            snake.direction = direction
+            snake.next_direction = direction
+
+            occupied_cells.update(snake.segments)
+
+            self.spawn_positions[player] = snake.segments.copy()
+            self.spawn_directions[player] = direction
+
+            self.snake_visuals[player].sync_positions()
+
+    def is_valid_spawn(self, position, direction, length, safe_distance=4):
+        """Checking for valid spawn location"""
+
+        x, y = position
+        dx, dy = direction
+
+        for i in range(-(length - 1), safe_distance + 1):
+            cell = (x + dx * i, y + dy * i)
+
+            if not (0 <= cell[0] < GRID_COLS and 0 <= cell[1] < GRID_ROWS):
+                return False
+
+            if self.is_wall(cell):
+                return False
+
+        return True
+
+    def find_valid_spawns(self, snake):
+        """Find all valid starting positions and directions for a snake."""
+
+        valid_spawns = []
+        directions = [(1, 0), (-1, 0), (0, 1), (0, -1)]
+
+        for x in range(GRID_COLS):
+            for y in range(GRID_ROWS):
+                position = (x, y)
+
+                for direction in directions:
+                    if self.is_valid_spawn(position, direction, len(snake.segments)):
+                        valid_spawns.append((position, direction))
+
+        return valid_spawns
+
+    def choose_spawn(self, snake, occupied_cells=None):
+        """Choose a valid spawn that doesn't overlap another snake."""
+
+        if occupied_cells is None:
+            occupied_cells = set()
+
+        valid_spawns = self.find_valid_spawns(snake)
+        print(f"Valid spawn locations found: {len(valid_spawns)}")
+        safe_spawns = []
+
+        length = len(snake.segments)
+
+        for position, direction in valid_spawns:
+            x, y = position
+            dx, dy = direction
+
+            body_cells = {
+                (x - dx * i, y - dy * i)
+                for i in range(length)
+            }
+
+            if not body_cells.intersection(occupied_cells):
+                safe_spawns.append((position, direction))
+
+        print(f"Occupied cells: {occupied_cells}")
+        print(f"Safe spawns remaining: {len(safe_spawns)}")
+
+        if not safe_spawns:
+            raise ValueError("No safe spawn positions available!")
+
+        return random.choice(safe_spawns)
 
 def grid_to_pixel(pos):
     """Helper function to convert a grid position to pixel coordinates"""
