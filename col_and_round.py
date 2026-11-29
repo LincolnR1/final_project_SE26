@@ -192,30 +192,31 @@ class Round:
 
         enemy = self.snakes[2]
 
+        #runs BFS to find optimal path
         path = self.bfs(enemy.segments[0],self.objective)
 
+        # if there is a path, find the direction that will optimally get it to the goal coords
         if path:
+            next_position = path[0]
+            new_x = next_position[0] - enemy.segments[0][0]
+            new_y = next_position[1] - enemy.segments[0][1]
+            direction = (new_x, new_y)
 
-        # enemy_x, enemy_y = enemy.segments[0]
-        # target_x, target_y = self.objective
-        #
-        # if target_x > enemy_x:
-        #     direction = (1, 0)
-        # elif target_y > enemy_y:
-        #     direction = (0, 1)
-        # elif target_y < enemy_y:
-        #     direction = (0, -1)
-        # elif target_x < enemy_x:
-        #     direction = (-1, 0)
-        # else:
-        #     return
-        #
-        # if not enemy.set_direction(direction):
-        #     # if reversing is illegal, try a perpendicular turn
-        #     if enemy.direction[0] == 0:
-        #         enemy.set_direction((-1, 0) if target_x < enemy_x else (1, 0))
-        #     else:
-        #         enemy.set_direction((0, -1) if target_y < enemy_y else (0, 1))
+            # if there is a proper direction, sets that as direction
+            if enemy.set_direction(direction):
+                return
+
+        #checks that neighboring coords are valid
+        neighbors = self.get_neighbor_directions(enemy.segments[0])
+
+        # calculates coords and makes direction by looking at coords
+        for neighbor in neighbors:
+            new_x = neighbor[0] - enemy.segments[0][0]
+            new_y = neighbor[1] - enemy.segments[0][1]
+            direction = (new_x, new_y)
+
+            if enemy.set_direction(direction):
+                break
 
     def set_objective(self, position):
         """Set the objective's grid position."""
