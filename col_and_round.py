@@ -14,6 +14,9 @@ CELL_SIZE = consts.CELL_SIZE
 NORMAL_INTERVAL = consts.NORMAL_INTERVAL
 BOOST_INTERVAL = consts.BOOST_INTERVAL
 
+# Fetch starting live and round counts
+STARTING_LIVES = consts.STARTING_LIVES
+STARTING_ROUNDS = consts.STARTING_ROUNDS
 class Round:
     """Manages gameplay for the current round."""
     def __init__(self, snake1, snake2, wall_sprites, objective=None):
@@ -35,12 +38,19 @@ class Round:
         }
         self.normal_interval = NORMAL_INTERVAL
         self.boost_interval = BOOST_INTERVAL
-        # keep track of lives
+       
+        # keep track of lives, rounds
         self.lives = {
-            1: 3,
-            2: 3
+            1: STARTING_LIVES,
+            2: STARTING_LIVES
         }
 
+        self.rounds = {
+            1: STARTING_ROUNDS,
+            2: STARTING_ROUNDS
+        }
+
+        self.game_over = False
         # keep track of time till respawn
         self.respawn_timers = {
             1: 0.0,
@@ -53,6 +63,8 @@ class Round:
             2: False
         }
         self.respawn_delay = 1.5
+
+        
 
     def update(self, delta_time):
         """Updates and checks for wall and snake collisions. It also checks if snake is boosting"""
@@ -122,6 +134,9 @@ class Round:
         if self.lives[player] <= 0:
             print(f"Player {player} is eliminated!")
             self.respawning[player] = True
+            self.rounds[player] -= 1
+            if self.rounds == 0:
+                self.game_over = True
             return
 
         self.respawning[player] = True
@@ -159,6 +174,9 @@ class Round:
     def set_objective(self, position):
         """Set the objective's grid position."""
         self.objective = position
+    
+
+        
 
 def grid_to_pixel(pos):
     """Helper function to convert a grid position to pixel coordinates"""
