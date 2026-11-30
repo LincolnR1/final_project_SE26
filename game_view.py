@@ -103,7 +103,7 @@ class GameView(arcade.View):
             "Background": {"use_spatial_hash": False,
                            "scaling": 1.0},
             }
-        self.tile_map = arcade.load_tilemap("maps/CS3050_final_project_level1.tmx",
+        self.tile_map = arcade.load_tilemap("maps/CS3050_final_project_level3.tmx",
                                             scaling=1, layer_options=layer_options)
         self.scene = arcade.Scene.from_tilemap(self.tile_map)
         
