@@ -16,6 +16,8 @@ CELL_SIZE = consts.CELL_SIZE
 GRID_COLS = WIDTH // CELL_SIZE
 GRID_ROWS = HEIGHT // CELL_SIZE
 
+# for time checking
+CHECK_TIME = consts.CHECK_TIME
 
 class GameView(arcade.View):
     """The view of the main game window, loads in the objectives and movement"""
@@ -23,8 +25,13 @@ class GameView(arcade.View):
         super().__init__()
         self.key_controller = key_controller.KeyController()
         # self.tile_map
+    
+    def setup(self)
         self.background_color = arcade.csscolor.LIGHT_GREEN
         self.tile_map = None
+        #TODO
+        #should select a random tilemap here and load it
+        
         #self.wall_list = arcade.SpriteList(use_spatial_hash=True,
         #                                   spatial_hash_cell_size=128)
 
@@ -33,9 +40,10 @@ class GameView(arcade.View):
                                         length=3, color=arcade.csscolor.GREEN)
         self.enemy_snake = snake.Snake(start_position=(15, 4), direction=(-1, 0),
                                        color=arcade.csscolor.RED)
-    # self.barrier_list = arcade.AStarBarrierList(self.enemy_snake,
+        # self.barrier_list = arcade.AStarBarrierList(self.enemy_snake,
         self.round = None
         self.scene = None
+        self.go_check = 0
 
 
     def occupied_cells(self) -> set:
@@ -121,6 +129,14 @@ class GameView(arcade.View):
         """Update boost energy and snake movement."""
         self.round.update(delta_time)
         self.check_objective()
+        self.go_check += delta_time
+        if self.go_check >= CHECK_TIME:
+            if self.Round.game_over():
+                self.setup()
+                # TODO
+                # win_screen()
+            
+            self.go_check = 0
 
     def on_draw(self):
         """Render the screen."""
