@@ -175,7 +175,8 @@ class Round:
         """Set the objective's grid position."""
         self.objective = position
     
-
+    def game_over():
+        return self.game_over
         
 
 def grid_to_pixel(pos):
