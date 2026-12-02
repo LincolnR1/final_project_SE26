@@ -37,12 +37,13 @@ class GameView(arcade.View):
         super().__init__()
         self.key_controller = key_controller.KeyController()
         # self.tile_map
-        self.setup(game_mode)
+        self.setup()
+        self.game_mode = game_mode
     
-    def setup(self, game_mode):
+    def setup(self):
         self.background_color = arcade.csscolor.LIGHT_GREEN
         self.tile_map = None
-        self.game_mode = game_mode
+        
         #TODO
         #should select a random tilemap here and load it
         
@@ -59,16 +60,15 @@ class GameView(arcade.View):
         self.scene = None
         self.go_check = 0
         arcade.enable_timings()
-        MAP_LIST = [MAPS_01, MAPS_02, MAPS_03]
-        current_map = MAP_LIST.pop()
+        self.MAP_LIST = [MAPS_01, MAPS_02, MAPS_03]
+        self.current_map = self.MAP_LIST.pop()
 
     def next_round(self, game_mode):
         #get last map from MAP_LISt
-        current_map = MAP_LIST.pop()
+        self.current_map = self.MAP_LIST.pop()
         
         self.background_color = arcade.csscolor.LIGHT_GREEN
         self.tile_map = None
-        self.game_mode = game_mode
         self.round = None
         self.scene = None
         self.go_check = 0
@@ -171,7 +171,7 @@ class GameView(arcade.View):
             "Background": {"use_spatial_hash": False,
                            "scaling": 1.0},
             }
-        self.tile_map = arcade.load_tilemap(current_map,
+        self.tile_map = arcade.load_tilemap(self.current_map,
                                             scaling=1, layer_options=layer_options)
         self.scene = arcade.Scene.from_tilemap(self.tile_map)
         
