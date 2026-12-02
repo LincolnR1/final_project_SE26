@@ -62,6 +62,11 @@ class Round:
             2: STARTING_LIVES
         }
 
+        self.points = {
+            1: 0,
+            2: 0
+        }
+
         self.rounds = {
             1: STARTING_ROUNDS,
             2: STARTING_ROUNDS
@@ -236,7 +241,7 @@ class Round:
         """Set the objective's grid position."""
         self.objective = position
     
-    def game_over():
+    def game_over(self):
         return self.game_over
         
 
@@ -386,15 +391,6 @@ class Round:
 
 
 
-
-
-
-
-
-
-
-
-
     def is_wall(self, position):
         x , y = grid_to_pixel(position)
 
@@ -539,8 +535,9 @@ class Round:
         path.reverse()
         return path
 
-
-
+    def give_life(self, player):
+        self.lives[player] += 1
+        
 
 
 

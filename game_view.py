@@ -25,8 +25,9 @@ class GameView(arcade.View):
         super().__init__()
         self.key_controller = key_controller.KeyController()
         # self.tile_map
+        self.setup(game_mode)
     
-    def setup(self)
+    def setup(self, game_mode):
         self.background_color = arcade.csscolor.LIGHT_GREEN
         self.tile_map = None
         self.game_mode = game_mode
@@ -80,6 +81,10 @@ class GameView(arcade.View):
         """Checks if the snake head has hit the objective."""
         for current_snake in (self.player_snake, self.enemy_snake):
             if current_snake.segments[0] == self.round.objective:
+                if current_snake == self.player_snake:
+                    self.round.give_life(1)
+                else:
+                    self.round.give_life(2)
                 self.spawn_objective()
                 return
 
