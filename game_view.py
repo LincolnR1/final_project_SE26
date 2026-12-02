@@ -24,9 +24,7 @@ MAPS_01 = consts.MAP_01
 MAPS_02 = consts.MAP_02
 MAPS_03 = consts.MAP_03
 
-#setup player rounds
-PLAYER_01_ROUNDS = consts.STARTING_ROUNDS
-PLAYER_02_ROUNDS = consts.STARTING_ROUNDS
+STARTING_ROUNDS = consts.STARTING_ROUNDS
 
 #game over
 game_over = False
@@ -44,12 +42,6 @@ class GameView(arcade.View):
         self.background_color = arcade.csscolor.LIGHT_GREEN
         self.tile_map = None
         
-        #TODO
-        #should select a random tilemap here and load it
-        
-        #self.wall_list = arcade.SpriteList(use_spatial_hash=True,
-        #                                   spatial_hash_cell_size=128)
-
         #creates snakes, no clue if the coords are what we want them to be or not yet though
         self.player_snake = snake.Snake(start_position=(5, 4), direction=(1, 0),
                                         length=3, color=arcade.csscolor.GREEN)
@@ -57,31 +49,35 @@ class GameView(arcade.View):
                                        color=arcade.csscolor.RED)
         # self.barrier_list = arcade.AStarBarrierList(self.enemy_snake,
         self.round = None
+        self.rounds = STARTING_ROUNDS
         self.scene = None
         self.go_check = 0
-        arcade.enable_timings()
+        #arcade.enable_timings()
         self.MAP_LIST = [MAPS_01, MAPS_02, MAPS_03]
         self.current_map = self.MAP_LIST.pop()
 
-    def next_round(self, game_mode):
+    def next_round(self):
         #get last map from MAP_LISt
         self.current_map = self.MAP_LIST.pop()
         
         self.background_color = arcade.csscolor.LIGHT_GREEN
         self.tile_map = None
         self.round = None
+        self.rounds -= 1
         self.scene = None
         self.go_check = 0
-        arcade.enable_timings()
+        #arcade.enable_timings()
         
-        self.player_snake.clear()
-        self.enemy_snake.clear()
+        #self.player_snake.clear()
+        #self.enemy_snake.clear()
 
         
         self.player_snake = snake.Snake(start_position=(5, 4), direction=(1, 0),
                                         length=3, color=arcade.csscolor.GREEN)
         self.enemy_snake = snake.Snake(start_position=(15, 4), direction=(-1, 0),
                                        color=arcade.csscolor.RED)
+
+        self.window.show_view(GameView(self.game_mode))
 
 
 
@@ -193,18 +189,16 @@ class GameView(arcade.View):
         self.round.update(delta_time)
         self.check_objective()
         self.go_check += delta_time
-        if self.go_check >= CHECK_TIME:
-            if self.Round.game_over():
-                if PLAYER_01_ROUNDS <= 0:
-                    game_over = True
-                if PLAYER_02_ROUNDS <= 0:
-                    game_over = True
-                if game_over:
-                    GameOverView()
-                else:
-                    self.next_round()
+        # if self.go_check >= CHECK_TIME:
+        #     print("checked")
+        if self.round.round_over:
+            if self.rounds <= 0:
+                game_over = True
+                #GameOverView()
+            else:
+                self.next_round()
             
-            self.go_check = 0
+            #self.go_check = 0
 
     def on_draw(self):
         """Render the screen."""
@@ -263,4 +257,11 @@ class GameView(arcade.View):
         arcade.draw_lbwh_rectangle_filled(
             770, bar_y, bar_width * p2_ratio, bar_height,
             arcade.color.RED
+        )
+
+        arcade.draw_text(
+            f"{self.rounds}",
+            300, self.window.height - 40,
+            arcade.color.BLACK,
+            18
         )

@@ -67,12 +67,8 @@ class Round:
             2: 0
         }
 
-        self.rounds = {
-            1: STARTING_ROUNDS,
-            2: STARTING_ROUNDS
-        }
 
-        self.game_over = False
+        self.round_over = False
         # keep track of time till respawn
         self.respawn_timers = {
             1: 0.0,
@@ -195,9 +191,7 @@ class Round:
         if self.lives[player] <= 0:
             print(f"Player {player} is eliminated!")
             self.respawning[player] = True
-            self.rounds[player] -= 1
-            if self.rounds == 0:
-                self.game_over = True
+            self.round_over = True
             return
 
         self.respawning[player] = True
@@ -389,7 +383,8 @@ class Round:
         path.reverse()
         return path
 
-
+    def round_over(self):
+        return self.round_over
 
     def is_wall(self, position):
         x , y = grid_to_pixel(position)
