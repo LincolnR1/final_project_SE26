@@ -24,6 +24,13 @@ MAPS_01 = consts.MAP_01
 MAPS_02 = consts.MAP_02
 MAPS_03 = consts.MAP_03
 
+#setup player rounds
+PLAYER_01_ROUNDS = consts.STARTING_ROUNDS
+PLAYER_02_ROUNDS = consts.STARTING_ROUNDS
+
+#game over
+game_over = False
+
 class GameView(arcade.View):
     """The view of the main game window, loads in the objectives and movement"""
     def __init__(self, game_mode):
@@ -75,7 +82,6 @@ class GameView(arcade.View):
                                         length=3, color=arcade.csscolor.GREEN)
         self.enemy_snake = snake.Snake(start_position=(15, 4), direction=(-1, 0),
                                        color=arcade.csscolor.RED)
-        # self.barrier_list = arcade.AStarBarrierList(self.enemy_snake,
 
 
 
@@ -189,9 +195,14 @@ class GameView(arcade.View):
         self.go_check += delta_time
         if self.go_check >= CHECK_TIME:
             if self.Round.game_over():
-                self.setup()
-                # TODO
-                # win_screen()
+                if PLAYER_01_ROUNDS <= 0:
+                    game_over = True
+                if PLAYER_02_ROUNDS <= 0:
+                    game_over = True
+                if game_over:
+                    GameOverView()
+                else:
+                    self.next_round()
             
             self.go_check = 0
 
