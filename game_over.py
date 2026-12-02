@@ -75,24 +75,3 @@ class GameOverView(arcade.View):
             anchor_x="center",
             anchor_y="center"
         )
-
-        # Main Menu button
-        arcade.draw_lbwh_rectangle_outline(
-            button_x,
-            height * 0.16,
-            button_width,
-            button_height,
-            (128, 223, 101),
-            border_width=3
-        )
-
-        arcade.draw_text(
-            "MAIN MENU",
-            width / 2,
-            height * 0.16 + button_height / 2,
-            (128, 223, 101),
-            font_size=22,
-            bold=True,
-            anchor_x="center",
-            anchor_y="center"
-        )
