@@ -19,6 +19,11 @@ GRID_ROWS = HEIGHT // CELL_SIZE
 # for time checking
 CHECK_TIME = consts.CHECK_TIME
 
+#maps init
+MAPS_01 = consts.MAP_01
+MAPS_02 = consts.MAP_02
+MAPS_03 = consts.MAP_03
+
 class GameView(arcade.View):
     """The view of the main game window, loads in the objectives and movement"""
     def __init__(self, game_mode):
@@ -47,6 +52,31 @@ class GameView(arcade.View):
         self.scene = None
         self.go_check = 0
         arcade.enable_timings()
+        MAP_LIST = [MAPS_01, MAPS_02, MAPS_03]
+        current_map = MAP_LIST.pop()
+
+    def next_round(self, game_mode):
+        #get last map from MAP_LISt
+        current_map = MAP_LIST.pop()
+        
+        self.background_color = arcade.csscolor.LIGHT_GREEN
+        self.tile_map = None
+        self.game_mode = game_mode
+        self.round = None
+        self.scene = None
+        self.go_check = 0
+        arcade.enable_timings()
+        
+        self.player_snake.clear()
+        self.enemy_snake.clear()
+
+        
+        self.player_snake = snake.Snake(start_position=(5, 4), direction=(1, 0),
+                                        length=3, color=arcade.csscolor.GREEN)
+        self.enemy_snake = snake.Snake(start_position=(15, 4), direction=(-1, 0),
+                                       color=arcade.csscolor.RED)
+        # self.barrier_list = arcade.AStarBarrierList(self.enemy_snake,
+
 
 
     def occupied_cells(self) -> set:
@@ -135,7 +165,7 @@ class GameView(arcade.View):
             "Background": {"use_spatial_hash": False,
                            "scaling": 1.0},
             }
-        self.tile_map = arcade.load_tilemap("maps/CS3050_final_project_level3.tmx",
+        self.tile_map = arcade.load_tilemap(current_map,
                                             scaling=1, layer_options=layer_options)
         self.scene = arcade.Scene.from_tilemap(self.tile_map)
         
