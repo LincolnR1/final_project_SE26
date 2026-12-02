@@ -18,3 +18,8 @@ GRID_ROWS = HEIGHT // CELL_SIZE
 CHECK_TIME = 100
 STARTING_ROUNDS = 3
 STARTING_LIVES = 3
+
+#maps
+MAP_01 = "maps/CS3050_final_project_level1.tmx"
+MAP_02 = "maps/CS3050_final_project_level2.tmx"
+MAP_03 = "maps/CS3050_final_project_level3.tmx"
