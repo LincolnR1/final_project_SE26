@@ -5,6 +5,8 @@ import key_controller
 import snake
 from col_and_round import Round
 import consts
+import title_screen
+
 
 #Note to self, for camera, for the game to fit like we want it to:
 # Window configuration
@@ -23,20 +25,25 @@ CHECK_TIME = consts.CHECK_TIME
 MAPS_01 = consts.MAP_01
 MAPS_02 = consts.MAP_02
 MAPS_03 = consts.MAP_03
-
-STARTING_ROUNDS = consts.STARTING_ROUNDS
+MAPS_LIST = [MAPS_01, MAPS_02, MAPS_03]
 
 #game over
 game_over = False
 
 class GameView(arcade.View):
     """The view of the main game window, loads in the objectives and movement"""
-    def __init__(self, game_mode):
+    def __init__(self, game_mode, rounds, results):
         super().__init__()
+        # if rounds <= 0:
+        #     return
+        self.rounds = rounds
+        self.game_mode = game_mode
+        self.results = results
         self.key_controller = key_controller.KeyController()
         # self.tile_map
+
+
         self.setup()
-        self.game_mode = game_mode
     
     def setup(self):
         self.background_color = arcade.csscolor.LIGHT_GREEN
@@ -49,7 +56,6 @@ class GameView(arcade.View):
                                        color=arcade.csscolor.RED)
         # self.barrier_list = arcade.AStarBarrierList(self.enemy_snake,
         self.round = None
-        self.rounds = STARTING_ROUNDS
         self.scene = None
         self.go_check = 0
         #arcade.enable_timings()
@@ -76,9 +82,11 @@ class GameView(arcade.View):
                                         length=3, color=arcade.csscolor.GREEN)
         self.enemy_snake = snake.Snake(start_position=(15, 4), direction=(-1, 0),
                                        color=arcade.csscolor.RED)
-
-        self.window.show_view(GameView(self.game_mode))
-
+        if self.rounds > 0:
+            print("STARTING NEW ROUND")
+            self.window.show_view(GameView(self.game_mode, self.rounds, self.results))
+        else:
+            self.window.show_view(title_screen.GameOverView(self.results))
 
 
     def occupied_cells(self) -> set:
@@ -167,6 +175,7 @@ class GameView(arcade.View):
             "Background": {"use_spatial_hash": False,
                            "scaling": 1.0},
             }
+        self.current_map  = random.choice(MAPS_LIST)
         self.tile_map = arcade.load_tilemap(self.current_map,
                                             scaling=1, layer_options=layer_options)
         self.scene = arcade.Scene.from_tilemap(self.tile_map)
@@ -193,9 +202,10 @@ class GameView(arcade.View):
         #     print("checked")
         if self.round.round_over:
             if self.rounds <= 0:
-                game_over = True
-                #GameOverView()
+                self.game_mode = True
             else:
+                self.results[0] += self.round.lives[1]
+                self.results[1] += self.round.lives[2]
                 self.next_round()
             
             #self.go_check = 0
