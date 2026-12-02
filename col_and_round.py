@@ -235,8 +235,8 @@ class Round:
         """Set the objective's grid position."""
         self.objective = position
     
-    def game_over(self):
-        return self.game_over
+    def round_over(self):
+        return self.round_over
         
 
     def is_wall(self, position):
