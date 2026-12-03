@@ -34,7 +34,8 @@ class TitleScreen(arcade.View):
             color=(20, 65, 40),
             border_width = 2
         )
-        arcade.draw_text("PLAYER vs AI", w/2, h * 0.49 , (255, 255, 255), 28, anchor_x="center",anchor_y ="center", bold=False)
+        arcade.draw_text("PLAYER vs AI", w/2, h * 0.49 , (255, 255, 255), 28,
+                         anchor_x="center",anchor_y ="center", bold=False)
 
         arcade.draw_lbwh_rectangle_outline(
             left=w/2 - 210,
@@ -44,7 +45,8 @@ class TitleScreen(arcade.View):
             color=(20, 65, 40),
             border_width = 2
         )
-        arcade.draw_text("PLAYER vs PLAYER", w/2, h * 0.33, (255, 255, 255), 28, anchor_x="center",anchor_y ="center", bold=False)
+        arcade.draw_text("PLAYER vs PLAYER", w/2, h * 0.33, (255, 255, 255), 28,
+                         anchor_x="center",anchor_y ="center", bold=False)
         # Makes pulsing text which I thought was pretty cool
         alpha = int(160 + 95 * math.sin(self.time * 3))
         arcade.draw_text("Click a game mode to start", w / 2, h * 0.20,
@@ -74,7 +76,7 @@ class TitleScreen(arcade.View):
 
 
 class GameOverView(arcade.View):
-
+    """Swaps to the game over screen once game is over"""
     def __init__(self, results):
         super().__init__()
         self.background_color = (16, 23, 16)
@@ -118,7 +120,7 @@ class GameOverView(arcade.View):
             bold=True,
             anchor_x="center"
         )
-        
+
         # Subtitle
         arcade.draw_text(
             "Last snake standing.",
@@ -138,7 +140,6 @@ class GameOverView(arcade.View):
         )
         button_width = 300
         button_height = 65
-        button_x = width / 2 - button_width / 2
         arcade.draw_text(
             "PRESS ANY BUTTON TO PLAY AGAIN",
             width / 2,
