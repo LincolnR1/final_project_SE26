@@ -138,7 +138,6 @@ class GameOverView(arcade.View):
             font_size=18,
             anchor_x="center"
         )
-        button_width = 300
         button_height = 65
         arcade.draw_text(
             "PRESS ANY BUTTON TO PLAY AGAIN",

@@ -3,10 +3,10 @@ This file has the basic ideas of the collision detection and round setup
 NOTE: eventually this file will be moving the snakes instead of game_view
 the stuff I have added is built with that in mind but could also be altered
 """
-import arcade
-import random
-import consts
 import collections
+import random
+import arcade
+import consts
 
 
 CELL_SIZE = consts.CELL_SIZE
@@ -55,7 +55,6 @@ class Round:
         }
         self.normal_interval = NORMAL_INTERVAL
         self.boost_interval = BOOST_INTERVAL
-       
         # keep track of lives, rounds
         self.lives = {
             1: STARTING_LIVES,
@@ -81,9 +80,6 @@ class Round:
             2: False
         }
         self.respawn_delay = 1.5
-
-        
-
         self.game_mode = game_mode
         self.setup_spawns()
 
@@ -234,10 +230,10 @@ class Round:
     def set_objective(self, position):
         """Set the objective's grid position."""
         self.objective = position
-    
-    def round_over(self):
-        return self.round_over
-        
+
+    #def round_over(self):
+     #   return self.round_over
+
 
     def is_wall(self, position):
         x , y = grid_to_pixel(position)
@@ -348,10 +344,9 @@ class Round:
             new_y = position[1] + direction[1]
             if (new_x >= 0 and new_x < GRID_COLS) and (new_y >= 0 and new_y < GRID_ROWS):
                 neighboring_direction = (new_x, new_y)
-
-                if not self.is_wall(neighboring_direction) and (neighboring_direction not in occupied):
+                if not self.is_wall(neighboring_direction) and (neighboring_direction
+                                                                not in occupied):
                     neighbors.append(neighboring_direction)
-
         return neighbors
 
     def bfs(self, start, goal):
@@ -495,10 +490,9 @@ class Round:
             new_y = position[1] + direction[1]
             if (new_x >= 0 and new_x < GRID_COLS) and (new_y >= 0 and new_y < GRID_ROWS):
                 neighboring_direction = (new_x, new_y)
-
-                if not self.is_wall(neighboring_direction) and (neighboring_direction not in occupied):
+                if not self.is_wall(neighboring_direction) and (neighboring_direction
+                                                                not in occupied):
                     neighbors.append(neighboring_direction)
-
         return neighbors
 
     def bfs(self, start, goal):
@@ -532,15 +526,6 @@ class Round:
 
     def give_life(self, player):
         self.lives[player] += 1
-        
-
-
-
-
-
-
-
-
 
 def grid_to_pixel(pos):
     """Helper function to convert a grid position to pixel coordinates"""
