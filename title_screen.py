@@ -79,6 +79,7 @@ class GameOverView(arcade.View):
         super().__init__()
         self.background_color = (16, 23, 16)
         self.results = results
+        self.winner = ="No one"
 
     def on_draw(self):
         self.clear()
