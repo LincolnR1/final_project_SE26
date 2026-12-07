@@ -34,7 +34,8 @@ class TitleScreen(arcade.View):
             color=(20, 65, 40),
             border_width = 2
         )
-        arcade.draw_text("PLAYER vs AI", w/2, h * 0.49 , (255, 255, 255), 28, anchor_x="center",anchor_y ="center", bold=False)
+        arcade.draw_text("PLAYER vs AI", w/2, h * 0.49 , (255, 255, 255), 28,
+                         anchor_x="center",anchor_y ="center", bold=False)
 
         arcade.draw_lbwh_rectangle_outline(
             left=w/2 - 210,
@@ -42,9 +43,9 @@ class TitleScreen(arcade.View):
             width=420,
             height= 85,
             color=(20, 65, 40),
-            border_width = 2
-        )
-        arcade.draw_text("PLAYER vs PLAYER", w/2, h * 0.33, (255, 255, 255), 28, anchor_x="center",anchor_y ="center", bold=False)
+            border_width = 2)
+        arcade.draw_text("PLAYER vs PLAYER", w/2, h * 0.33, (255, 255, 255),
+                         28, anchor_x="center",anchor_y ="center", bold=False)
         # Makes pulsing text which I thought was pretty cool
         alpha = int(160 + 95 * math.sin(self.time * 3))
         arcade.draw_text("Click a game mode to start", w / 2, h * 0.20,
@@ -64,21 +65,13 @@ class TitleScreen(arcade.View):
                 h * 0.33 - 42.5 <= y <= h * 0.33 + 42.5):
             self.window.show_view(GameView("2_player", STARTING_ROUNDS, [0,0]))
 
-
-
-    # def on_key_press(self, symbol, modifiers) -> None:
-    #     if symbol in (arcade.key.SPACE, arcade.key.ENTER):
-    #         self.window.show_view(GameView())
-    #     elif symbol == arcade.key.ESCAPE:
-    #         arcade.exit()
-
-
 class GameOverView(arcade.View):
-
+    """Game Over screen of the game, transitions back to title"""
     def __init__(self, results):
         super().__init__()
         self.background_color = (16, 23, 16)
         self.results = results
+        self.winner = "No one"
 
     def on_draw(self):
         self.clear()
@@ -118,7 +111,7 @@ class GameOverView(arcade.View):
             bold=True,
             anchor_x="center"
         )
-        
+
         # Subtitle
         arcade.draw_text(
             "Last snake standing.",
@@ -136,13 +129,11 @@ class GameOverView(arcade.View):
             font_size=18,
             anchor_x="center"
         )
-        button_width = 300
-        button_height = 65
-        button_x = width / 2 - button_width / 2
+
         arcade.draw_text(
             "PRESS ANY BUTTON TO PLAY AGAIN",
             width / 2,
-            height * 0.30 + button_height / 2,
+            height * 0.30 + 65 / 2,
             arcade.color.WHITE,
             font_size=22,
             bold=True,
@@ -150,12 +141,4 @@ class GameOverView(arcade.View):
             anchor_y="center"
         )
     def on_key_press(self, symbol: int, modifiers: int):
-        # This runs automatically whenever ANY key is pressed
-        print(f"Key pressed! Key code: {symbol}")
         self.window.show_view(TitleScreen())
-        # def on_mouse_press(self, x: int, y: int, button: int, modifiers: int) -> None:
-        #     "This will transition to the game screen."
-        #     w, h = self.window.width, self.window.height
-        #     if (w / 2 - 210 <= x <= w / 2 + 210 and
-        #             h * 0.49 - 42.5 <= y <= h * 0.49 + 42.5):
-        #         self.window.show_view(TitleScreen())
