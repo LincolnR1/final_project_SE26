@@ -37,3 +37,47 @@ Missed this sprint:
 - Tsering
 
 - Whole team worked together using 4-way "pair" programming to put all the individual developments together into the final product for this sprint.
+
+---
+
+## Sprint 3 results
+
+### checklist
+- [x] Implement life-based system 
+- [x] Develop AI pathfinding further
+- [x] At least 2 more maps 
+- [x] Collision handling 
+- [x] Win screen 
+- [x] Player or AI choice screen 
+- [x] Make objectives do something
+
+### the life system, collision handling, player / ai choice screen
+### Win screen, objectives, maps
+- these systems can be seen while playing, they all work as intended
+and can be easily interacted with.
+- The life system now exists, with objectives giving you 1 life, and hitting something removing 1 life
+- the collision handling functions smoothly now, so by hitting something you will respawn and lose a life
+- the player / ai choice screen is shown when you boot the game up
+- the win screen (game over) is shown when the game finishes
+- the maps randomly swap between rounds.
+
+### AI pathfinding
+- this can be seen in the col_and_round file, but basically the ai now has pretty good pathfinding towards objectives.
+
+---
+
+## Basic Controls
+
+### Player vs AI
+- player uses the arrow keys to move, with right shift to boost
+
+### Player vs Player
+- player 1 uses the arrow keys, and right shift to boost
+- player 2 uses wasd, and left shift to bosst.
+
+### Winning the game
+- at the beginning of every round each player starts with 3 lives
+- every time they collide with an obstacle or enemy snake, they lose one life
+- when a player loses all their lives the game transitions to another round. the player with remaining lives gets the number of lives remaining added to their points
+- at the end of 3 rounds, the player with the most points wins.
+- if both players end with the same amount of points its a draw.
