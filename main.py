@@ -17,6 +17,11 @@ def main():
     """Main function"""
     window = arcade.Window(consts.WINDOW_WIDTH, consts.WINDOW_HEIGHT,
                            consts.WINDOW_TITLE, center_window=True)
+
+    screen_width, screen_height = arcade.get_display_size()
+
+    window.set_location(screen_width - consts.WINDOW_WIDTH,
+                        (screen_height - consts.WINDOW_HEIGHT) // 2)
     window.show_view(TitleScreen())
     arcade.run()
 
