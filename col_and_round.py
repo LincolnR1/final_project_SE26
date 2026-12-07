@@ -1,12 +1,11 @@
 """
-This file has the basic ideas of the collision detection and round setup
-NOTE: eventually this file will be moving the snakes instead of game_view
-the stuff I have added is built with that in mind but could also be altered
+This file handles the snake collisions,
+as well as round handling
 """
-import arcade
 import random
-import consts
 import collections
+import arcade
+import consts
 
 
 CELL_SIZE = consts.CELL_SIZE
@@ -55,7 +54,7 @@ class Round:
         }
         self.normal_interval = NORMAL_INTERVAL
         self.boost_interval = BOOST_INTERVAL
-       
+
         # keep track of lives, rounds
         self.lives = {
             1: STARTING_LIVES,
@@ -81,8 +80,6 @@ class Round:
             2: False
         }
         self.respawn_delay = 1.5
-
-        
 
         self.game_mode = game_mode
         self.setup_spawns()
@@ -234,12 +231,9 @@ class Round:
     def set_objective(self, position):
         """Set the objective's grid position."""
         self.objective = position
-    
-    def round_over(self):
-        return self.round_over
-        
 
     def is_wall(self, position):
+        """Checks if the sprite is a wall"""
         x , y = grid_to_pixel(position)
 
         return bool(arcade.get_sprites_at_point((x,y),self.wall_sprites))
@@ -336,6 +330,7 @@ class Round:
         return random.choice(safe_spawns)\
 
     def get_neighbor_directions(self, position):
+        """fetch neighbor sprite directions"""
         neighbors = []
         occupied = set()
         for snake in self.snakes.values():
@@ -348,13 +343,16 @@ class Round:
             new_y = position[1] + direction[1]
             if (new_x >= 0 and new_x < GRID_COLS) and (new_y >= 0 and new_y < GRID_ROWS):
                 neighboring_direction = (new_x, new_y)
-
-                if not self.is_wall(neighboring_direction) and (neighboring_direction not in occupied):
+                if (
+                    not self.is_wall(neighboring_direction) and
+                    (neighboring_direction not in occupied)
+                    ):
                     neighbors.append(neighboring_direction)
 
         return neighbors
 
     def bfs(self, start, goal):
+        """implementation of breadth first search for ai"""
         queue = collections.deque([start])
         visited = {start}
         finder = {}
@@ -364,154 +362,7 @@ class Round:
             if curr == goal:
                 break
 
-            elif curr != goal:
-                for neighbor in self.get_neighbor_directions(curr):
-                    if neighbor not in visited:
-                        visited.add(neighbor)
-                        finder[neighbor] = curr
-                        queue.append(neighbor)
-
-        if goal not in visited:
-            return None
-        path = []
-        curr = goal
-
-        while curr != start:
-            path.append(curr)
-            curr = finder[curr]
-
-        path.reverse()
-        return path
-
-    def round_over(self):
-        return self.round_over
-
-    def is_wall(self, position):
-        x , y = grid_to_pixel(position)
-
-        return bool(arcade.get_sprites_at_point((x,y),self.wall_sprites))
-
-    def setup_spawns(self):
-        """Choose safe starting positions for both snakes."""
-
-        occupied_cells = set()
-
-        for player, snake in self.snakes.items():
-            position, direction = self.choose_spawn(snake, occupied_cells)
-
-            x, y = position
-            dx, dy = direction
-
-            snake.segments = [
-                (x - dx * i, y - dy * i)
-                for i in range(len(snake.segments))
-            ]
-
-            snake.direction = direction
-            snake.next_direction = direction
-
-            occupied_cells.update(snake.segments)
-
-            self.spawn_positions[player] = snake.segments.copy()
-            self.spawn_directions[player] = direction
-
-            self.snake_visuals[player].sync_positions()
-
-    def is_valid_spawn(self, position, direction, length, safe_distance=4):
-        """Checking for valid spawn location"""
-
-        x, y = position
-        dx, dy = direction
-
-        for i in range(-(length - 1), safe_distance + 1):
-            cell = (x + dx * i, y + dy * i)
-
-            if not (0 <= cell[0] < GRID_COLS and 0 <= cell[1] < GRID_ROWS):
-                return False
-
-            if self.is_wall(cell):
-                return False
-
-        return True
-
-    def find_valid_spawns(self, snake):
-        """Find all valid starting positions and directions for a snake."""
-
-        valid_spawns = []
-        directions = [(1, 0), (-1, 0), (0, 1), (0, -1)]
-
-        for x in range(GRID_COLS):
-            for y in range(GRID_ROWS):
-                position = (x, y)
-
-                for direction in directions:
-                    if self.is_valid_spawn(position, direction, len(snake.segments)):
-                        valid_spawns.append((position, direction))
-
-        return valid_spawns
-
-    def choose_spawn(self, snake, occupied_cells=None):
-        """Choose a valid spawn that doesn't overlap another snake."""
-
-        if occupied_cells is None:
-            occupied_cells = set()
-
-        valid_spawns = self.find_valid_spawns(snake)
-        print(f"Valid spawn locations found: {len(valid_spawns)}")
-        safe_spawns = []
-
-        length = len(snake.segments)
-
-        for position, direction in valid_spawns:
-            x, y = position
-            dx, dy = direction
-
-            body_cells = {
-                (x - dx * i, y - dy * i)
-                for i in range(length)
-            }
-
-            if not body_cells.intersection(occupied_cells):
-                safe_spawns.append((position, direction))
-
-        print(f"Occupied cells: {occupied_cells}")
-        print(f"Safe spawns remaining: {len(safe_spawns)}")
-
-        if not safe_spawns:
-            raise ValueError("No safe spawn positions available!")
-
-        return random.choice(safe_spawns)\
-
-    def get_neighbor_directions(self, position):
-        neighbors = []
-        occupied = set()
-        for snake in self.snakes.values():
-            occupied.update(snake.segments)
-
-        directions = [(1, 0), (-1, 0), (0, 1), (0, -1)]
-
-        for direction in directions:
-            new_x = position[0] + direction[0]
-            new_y = position[1] + direction[1]
-            if (new_x >= 0 and new_x < GRID_COLS) and (new_y >= 0 and new_y < GRID_ROWS):
-                neighboring_direction = (new_x, new_y)
-
-                if not self.is_wall(neighboring_direction) and (neighboring_direction not in occupied):
-                    neighbors.append(neighboring_direction)
-
-        return neighbors
-
-    def bfs(self, start, goal):
-        queue = collections.deque([start])
-        visited = {start}
-        finder = {}
-
-        while queue:
-            curr = queue.popleft()
-            if curr == goal:
-                break
-
-            elif curr != goal:
+            if curr != goal:
                 for neighbor in self.get_neighbor_directions(curr):
                     if neighbor not in visited:
                         visited.add(neighbor)
@@ -531,15 +382,8 @@ class Round:
         return path
 
     def give_life(self, player):
+        """increments player life total by 1"""
         self.lives[player] += 1
-        
-
-
-
-
-
-
-
 
 
 def grid_to_pixel(pos):
@@ -551,17 +395,6 @@ def grid_to_pixel(pos):
 class SnakeSprites:
     """Class to manage the snakes as SpriteLists while keeping movement
     logic seperate in snake.py, observes the snakes state and updates sprites accordingly"""
-
-    #NOTE:eventually when Round moves a snake it will look like:
-    # init()
-    #   self.snake_visual = SnakeSprites(self.snake)
-    # on_update()
-    #   snake.move() - moves the acutal snake
-    #   snake_visual.sync_positions() - observes the snake and updates sprites
-    # on_draw() in game_view
-    #   self.snake_visual.sprites.draw()
-    # all of that together will move the snake and update the sprites to match collisions
-    # can be checked using arcades functions
 
     def __init__(self, snake):
         self.snake = snake
