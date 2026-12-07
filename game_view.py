@@ -248,7 +248,7 @@ class GameView(arcade.View):
         )
 
         arcade.draw_text(
-            f"{self.rounds}",
+            f"Round: {self.rounds}",
             300, self.window.height - 40,
             arcade.color.BLACK,
             18
