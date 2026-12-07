@@ -74,15 +74,6 @@ class Snake:
         return True
 
     # round.py will call this method
-    """ 
-    KeyController identifies the boost input.
-    GameView forwards the request to Round.
-    Round finds Player 1's snake and calls snake.set_boosting(True).
-    Each frame, Round calls snake.update_boost(delta_time).
-    Round checks snake.is_boosting to determine how frequently to call snake.move().
-    GameView drives the update cycle, Round schedules gameplay movement, 
-    and Snake executes individual moves.
-    """
     def update_boost(self, delta_time):
         """Update boost based on time."""
         if self.is_boosting:
